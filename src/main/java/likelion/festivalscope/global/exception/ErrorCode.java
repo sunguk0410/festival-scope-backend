@@ -13,6 +13,7 @@ public enum ErrorCode {
     VALIDATION_ERROR(HttpStatus.BAD_REQUEST, "VALIDATION_001", "Validation failed."),
     MALFORMED_JSON(HttpStatus.BAD_REQUEST, "COMMON_002", "Malformed JSON."),
     ANALYSIS_EXECUTION_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "ANALYSIS_003", "Analysis execution failed."),
+    ANALYSIS_IN_PROGRESS(HttpStatus.CONFLICT, "ANALYSIS_004", "Analysis is still in progress."),
     TOURISM_VISITOR_API_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "DEMAND_001", "Tourism visitor API failed."),
     BUS_API_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "DEMAND_002", "Bus API failed."),
     VENUE_COORDINATE_REQUIRED(HttpStatus.BAD_REQUEST, "PLAN_002", "Venue coordinates are required."),

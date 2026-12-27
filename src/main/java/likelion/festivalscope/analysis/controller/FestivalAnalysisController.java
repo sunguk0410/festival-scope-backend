@@ -15,6 +15,7 @@ import likelion.festivalscope.analysis.dto.response.DemandFitResponse;
 import likelion.festivalscope.analysis.weather.dto.WeatherRiskResponse;
 import likelion.festivalscope.analysis.dto.response.ConflictRiskResponse;
 import likelion.festivalscope.analysis.dto.response.TourismLinkageResponse;
+import likelion.festivalscope.analysis.service.FestivalAnalysisDeletionService;
 import likelion.festivalscope.analysis.service.FestivalAnalysisService;
 import likelion.festivalscope.analysis.orchestration.FestivalAnalysisOrchestrator;
 import likelion.festivalscope.analysis.orchestration.AnalysisProgressService;
@@ -32,6 +33,7 @@ import likelion.festivalscope.analysis.dto.response.AnalysisListResponse;
 @Tag(name = "Festival Analysis", description = "축제 기획안 분석 실행 및 결과 조회 API")
 public class FestivalAnalysisController {
     private final FestivalAnalysisService festivalAnalysisService;
+    private final FestivalAnalysisDeletionService festivalAnalysisDeletionService;
     private final FestivalAnalysisOrchestrator festivalAnalysisOrchestrator;
     private final AnalysisProgressService analysisProgressService;
 
@@ -81,6 +83,19 @@ public class FestivalAnalysisController {
     public FestivalAnalysisResponse getAnalysis(@Parameter(description = "조회할 FestivalAnalysis ID", example = "1") @PathVariable Long analysisId) {
         festivalAnalysisService.verifyAnalysisOwner(analysisId);
         return festivalAnalysisService.getAnalysis(analysisId);
+    }
+
+    @Operation(summary = "축제 분석 삭제", description = "분석 결과와 하위 분석 데이터를 삭제합니다. 같은 기획안에 남은 분석이 없으면 업로드한 기획안도 함께 삭제합니다. 진행 중(시작 후 30분 이내)인 분석은 삭제할 수 없습니다.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "분석 삭제 성공"),
+            @ApiResponse(responseCode = "403", description = "본인의 분석이 아님", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+            @ApiResponse(responseCode = "404", description = "분석 결과를 찾을 수 없음", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+            @ApiResponse(responseCode = "409", description = "분석이 진행 중", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+    })
+    @DeleteMapping("/api/analyses/{analysisId}")
+    public void deleteAnalysis(@Parameter(description = "삭제할 FestivalAnalysis ID", example = "1") @PathVariable Long analysisId) {
+        festivalAnalysisService.verifyAnalysisOwner(analysisId);
+        festivalAnalysisDeletionService.delete(analysisId);
     }
 
     @Operation(summary = "최종 리포트 조회", description = "요약 화면 데이터와 동일한 festival_analysis_id의 전체 추천 결과를 함께 조회합니다.")
